@@ -1,0 +1,191 @@
+import numpy as np
+import matplotlib.pyplot as plt
+np.random.seed(42)
+fig,axa=plt.subplots(2,2)
+x=np.arange(1,11)
+y=np.arange(1,11)
+
+axa[0,0].scatter(x,y,color='red')
+
+w=np.random.rand(1)[0]
+b=np.random.rand(1)[0]
+
+epochs=1000
+vcost=np.zeros(epochs)
+U=0.01
+
+for i in range(epochs):
+    yth=w*x+b
+    w=w-U*((yth-y)@x)/len(x)
+    b=b-U*(np.mean(yth-y))
+    error=np.mean((yth-y)**2)
+    vcost[i]=error
+    if error < 1e-5:
+        break
+
+x_new=np.arange(-10,12)
+y_new=w*x_new+b    
+    
+axa[0,0].plot(x_new,y_new,color='black')
+
+x_a=np.arange(1,11)
+y_a=x**2
+axa[0,1].scatter(x_a,y_a,color='red')
+w=np.random.rand(1)[0]
+b=np.random.rand(1)[0]
+
+
+U=0.001
+epochs=100000
+vcost=np.zeros(epochs)
+
+
+for i in range(epochs):
+
+    yth=w*x_a**2+b
+    w=w-U*((yth-y_a)@x)/len(x)
+    error=np.mean((yth-y_a)**2)
+    vcost[i]=error
+    if error < 1e-5:
+        break
+
+x_new=np.arange(-10,12)
+y_new=w*x_new**2
+axa[0,1].plot(x_new,y_new)  
+
+
+
+x_poly=np.arange(1,11)
+
+def calc (X):
+    np.random.seed(42)
+    b=0
+    lis=[]
+    for (j) in range(10):
+        for i in range(3):
+            b+=X[j]**(i+1)
+        lis.append(b)
+        b=0 
+    return lis
+y_poly=np.array(calc(x_poly))        
+print(y_poly)
+axa[1,0].scatter(x_poly,y_poly)
+
+w=np.random.rand(3)
+b=np.random.rand(1)[0]
+U=0.0000000001
+
+epochs=100000
+cost=np.zeros(epochs)
+def calc1(X):
+    b=0
+    lis=[]
+    
+    for i in range(3):
+            b+=X**(i+1)
+            
+            lis.append(b)
+
+            b=0
+    
+    return lis
+
+
+# arrx=np.array(calc1(x_poly[i]))
+for i in range(epochs):
+  for j in range(3):
+     arrx=np.array(calc1(x_poly[j]))
+     yth=w@arrx
+     w=w-U*((yth-y_poly)@x_poly)/len(x_poly)
+    #  b=b-np.mean(yth-y_poly)
+     cost1=np.mean((yth-y_poly)**2)
+     cost[i]=cost1
+     if cost1< 1e-5:
+        break
+xr1=np.arange(-10,12)
+lis1=[]
+
+for i in range(22):
+ xr=np.array([xr1[i],xr1[i]**2,xr1[i]**3])
+ y=w@xr 
+ lis1.append(y)
+
+
+axa[1,0].plot(xr1,np.array(lis1))
+
+
+
+
+
+samples=50
+
+cats_x1=np.random.uniform(5,10,samples)
+cats_x2=np.random.uniform(5,10,samples)
+cats_lap=np.ones(samples)
+Cats=np.column_stack([cats_x1,cats_x2])
+
+
+dogs_x1=np.random.uniform(0,4,samples)
+dogs_x2=np.random.uniform(0,4,samples)
+dogs_lap=-1*np.ones(samples)
+Dogs=np.column_stack([dogs_x1,dogs_x2])
+
+
+
+Xvalues=np.vstack([Cats,Dogs])
+Yvalues = np.hstack([cats_lap, dogs_lap])
+
+
+
+axa[1,1].scatter(dogs_x1,dogs_x2)
+axa[1,1].scatter(cats_x1,cats_x2)
+
+
+w1=np.random.rand(1)[0]
+w2=np.random.rand(1)[0]
+b=np.random.rand(1)[0]
+
+U=0.01
+epochs=100050
+error=np.zeros(epochs)
+
+for i in range(epochs):
+    error_count=0
+    for j in range(len(Xvalues)):
+        z=w1*Xvalues[j,0]+w2*Xvalues[j,1]+b
+        yth=1 if z>=0 else -1
+        if yth != Yvalues[j]:
+            w1=w1+U*(Yvalues[j]-yth)*Xvalues[j,0]
+            w2=w2+U*(Yvalues[j]-yth)*Xvalues[j,1]
+            b=b+U*(Yvalues[j]-yth)
+            error_count+=1
+    error[i]=error_count
+    if error_count==0:
+        break        
+
+
+
+
+x1=np.arange(-5,10)
+y=-(w1*x1+b)/w2
+axa[1,1].plot(x1,y)
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+plt.show()
